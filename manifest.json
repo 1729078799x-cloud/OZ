@@ -1,0 +1,40 @@
+{
+  "name": "Ozon贴纸利润计算器",
+  "short_name": "Ozon计算器",
+  "description": "Ozon贴纸产品利润测算工具（自发货版）",
+  "version": "1.0.0",
+  "manifest_version": 3,
+  "start_url": "/OZ/index.html",
+  "scope": "/OZ/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f7fa",
+  "theme_color": "#1a73e8",
+  "icons": [
+    {
+      "src": "./icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icon-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "prefer_related_applications": false
+}

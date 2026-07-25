@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#1a73e8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Ozon计算器">
+    <link rel="manifest" href="/OZ/manifest.json">
+    <link rel="icon" href="icon-192x192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icon-192x192.png">
+    <title>Ozon贴纸利润计算器（自发货版）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a73e8;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        .preset-toggle {
+            width: 100%;
+            padding: 12px 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .preset-toggle:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .preset-section {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            display: none;
+        }
+
+        .preset-section.active {
+            display: block;
+        }
+
+        .preset-section h3 {
+            color: #1a73e8;
+            margin-bottom: 15px;
+            font-size: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f0fe;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+            background-color: #fff;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #1a73e8;
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: #1a73e8;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1557b0;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-success {
+            background-color: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #1e8449;
+        }
+
+        .btn-sm {
+            padding: 6px 10px;
+            font-size: 12px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        table th,
+        table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-section,
+        .result-section {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .input-section h2,
+        .result-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 18px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e8f0fe;
+        }
+
+        .sub-section {
+            margin-bottom: 20px;
+        }
+
+        .sub-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .sub-section h3 {
+            color: #1a73e8;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .auto-calc-note {
+            font-size: 12px;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .result-highlight {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: white;
+        }
+
+        .result-highlight .profit-value {
+            font-size: 36px;
+            font-weight: 700;
+        }
+
+        .result-highlight .profit-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .result-highlight .margin-value {
+            font-size: 24px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .result-highlight .margin-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .detail-section {
+            margin-top: 20px;
+        }
+
+        .detail-toggle {
+            width: 100%;
+            padding: 10px 15px;
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            color: #333;
+            transition: all 0.3s ease;
+        }
+
+        .detail-toggle:hover {
+            background: #e9ecef;
+        }
+
+        .detail-content {
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 0 0 6px 6px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .detail-content.active {
+            display: block;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed #eee;
+            font-size: 14px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+            font-weight: 600;
+            font-size: 15px;
+            color: #1a73e8;
+        }
+
+        .detail-row .label {
+            color: #666;
+        }
+
+        .detail-row .value {
+            font-weight: 500;
+        }
+
+        .negative {
+            color: #e74c3c;
+        }
+
+        .positive {
+            color: #27ae60;
+        }
+
+        .edit-row {
+            background: #fff3cd;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .edit-row .btn {
+            margin-right: 5px;
+        }
+
+        .carrier-list {
+            margin-bottom: 15px;
+        }
+
+        .carrier-item {
+            background: #f8f9fa;
+            border-radius: 6px;
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .carrier-item h4 {
+            font-size: 14px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .channel-list {
+            margin-left: 15px;
+            margin-bottom: 10px;
+        }
+
+        .channel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px;
+            background: white;
+            border-radius: 4px;
+            margin-bottom: 5px;
+            border: 1px solid #eee;
+        }
+
+        .channel-item span {
+            font-size: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+            font-size: 14px;
+        }
+
+        .alert {
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        @media (min-width: 768px) {
+            .main-content {
+                flex-direction: row;
+            }
+
+            .input-section {
+                flex: 1;
+            }
+
+            .result-section {
+                flex: 1;
+            }
+
+            .row {
+                display: flex;
+                gap: 15px;
+            }
+
+            .row .form-group {
+                flex: 1;
+            }
+
+            .form-group input,
+            .form-group select {
+                padding: 10px 12px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .container {
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 20px;
+            }
+
+            .input-section,
+            .result-section {
+                padding: 15px;
+            }
+
+            .result-highlight .profit-value {
+                font-size: 28px;
+            }
+
+            .result-highlight .margin-value {
+                font-size: 20px;
+            }
+
+            .row {
+                flex-direction: column;
+            }
+
+            table th,
+            table td {
+                padding: 8px 5px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Ozon贴纸利润计算器（自发货版）</h1>
+
+        <button class="preset-toggle" id="presetToggle">
+            <span>⚙️ 配置预设参数</span>
+            <span id="presetArrow">▼</span>
+        </button>
+
+        <div class="preset-section" id="presetSection">
+            <div class="row">
+                <div class="form-group" style="flex: 1; margin-right: 15px;">
+                    <h3>📄 贴纸材质库管理</h3>
+                    <button class="btn btn-primary btn-sm" onclick="addMaterial()">新增材质</button>
+                    <table id="materialTable">
+                        <thead>
+                            <tr>
+                                <th>材质名称</th>
+                                <th>每平米成本(元)</th>
+                                <th>每平米重量</th>
+                                <th>单位</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+
+                <div class="form-group" style="flex: 1;">
+                    <h3>📦 物流渠道管理</h3>
+                    <button class="btn btn-primary btn-sm" onclick="addCarrier()">新增物流商</button>
+                    <div id="carrierList" class="carrier-list"></div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="form-group" style="flex: 1; margin-right: 15px;">
+                    <h3>💳 平台与运营费率</h3>
+                    <div class="form-group">
+                        <label>Ozon平台佣金比例 (%)</label>
+                        <input type="number" id="commissionRate" step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>收单费率 (%)</label>
+                        <input type="number" id="acquiringRate" step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>提现费率 (%)</label>
+                        <input type="number" id="withdrawalRate" step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>广告投放费率 (%)</label>
+                        <input type="number" id="adRate" step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>平台派单费 (元/单)</label>
+                        <input type="number" id="orderFee" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>预估退货率 (%)</label>
+                        <input type="number" id="returnRate" step="0.1" min="0" max="100">
+                    </div>
+                </div>
+
+                <div class="form-group" style="flex: 1;">
+                    <h3>🔧 基础成本与货币设置</h3>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>单件包装重量</label>
+                            <input type="number" id="packageWeight" step="0.1" min="0">
+                        </div>
+                        <div class="form-group">
+                            <label>包装重量单位</label>
+                            <select id="packageWeightUnit">
+                                <option value="g">g</option>
+                                <option value="kg">kg</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>单件包装物料成本 (元)</label>
+                        <input type="number" id="packageCost" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>国内头程运费 (元/件)</label>
+                        <input type="number" id="domesticFreight" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>国内代贴单费 (元/件)</label>
+                        <input type="number" id="labelFee" step="0.01" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label>货损率 (%)</label>
+                        <input type="number" id="damageRate" step="0.1" min="0" max="100">
+                    </div>
+                    <div class="form-group">
+                        <label>售价输入单位</label>
+                        <select id="priceUnit">
+                            <option value="rub">卢布</option>
+                            <option value="cn">人民币</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>人民币兑卢布汇率</label>
+                        <input type="number" id="exchangeRate" step="0.01" min="0.01">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="input-section">
+                <h2>📝 输入参数</h2>
+
+                <div class="sub-section">
+                    <h3>贴纸基础参数</h3>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>长 (cm)</label>
+                            <input type="number" id="length" step="0.1" min="0" placeholder="输入长度">
+                        </div>
+                        <div class="form-group">
+                            <label>宽 (cm)</label>
+                            <input type="number" id="width" step="0.1" min="0" placeholder="输入宽度">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>材质选择</label>
+                        <select id="materialSelect"></select>
+                    </div>
+                </div>
+
+                <div class="sub-section">
+                    <h3>成本与重量（自动回填，支持手动修改）</h3>
+                    <div class="form-group">
+                        <label>单件制作成本 (元)</label>
+                        <input type="number" id="productionCost" step="0.01" min="0">
+                        <div class="auto-calc-note">自动计算，可手动修改</div>
+                    </div>
+                    <div class="form-group">
+                        <label>计费重量 (kg)</label>
+                        <input type="number" id="chargeWeight" step="0.001" min="0">
+                        <div class="auto-calc-note">自动计算，可手动修改</div>
+                    </div>
+                </div>
+
+                <div class="sub-section">
+                    <h3>物流与售价</h3>
+                    <div class="row">
+                        <div class="form-group">
+                            <label>物流商</label>
+                            <select id="carrierSelect"></select>
+                        </div>
+                        <div class="form-group">
+                            <label>物流渠道</label>
+                            <select id="channelSelect"></select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>商品售价 (<span id="priceUnitDisplay">卢布</span>)</label>
+                        <input type="number" id="price" step="0.01" min="0" placeholder="输入售价">
+                    </div>
+                </div>
+            </div>
+
+            <div class="result-section">
+                <h2>📊 计算结果</h2>
+
+                <div class="result-highlight">
+                    <div class="profit-label">单件净利润</div>
+                    <div class="profit-value" id="netProfit">¥0.00</div>
+                    <div class="margin-label">销售利润率</div>
+                    <div class="margin-value" id="salesMargin">0.00%</div>
+                </div>
+
+                <div class="detail-section">
+                    <button class="detail-toggle" onclick="toggleDetail('platformDetail')">
+                        <span>📋 平台扣费明细</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="detail-content" id="platformDetail">
+                        <div class="detail-row">
+                            <span class="label">平台佣金</span>
+                            <span class="value" id="detailCommission">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">收单费</span>
+                            <span class="value" id="detailAcquiring">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">提现费</span>
+                            <span class="value" id="detailWithdrawal">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">广告费</span>
+                            <span class="value" id="detailAd">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">退货损耗</span>
+                            <span class="value" id="detailReturn">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">平台派单费</span>
+                            <span class="value" id="detailOrderFee">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">平台扣费合计</span>
+                            <span class="value" id="detailPlatformTotal">¥0.00</span>
+                        </div>
+                    </div>
+
+                    <button class="detail-toggle" onclick="toggleDetail('costDetail')">
+                        <span>📦 成本明细</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="detail-content" id="costDetail">
+                        <div class="detail-row">
+                            <span class="label">制作成本</span>
+                            <span class="value" id="detailProduction">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">包装成本</span>
+                            <span class="value" id="detailPackage">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">国内头程运费</span>
+                            <span class="value" id="detailDomestic">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">代贴单费</span>
+                            <span class="value" id="detailLabel">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">国际物流费</span>
+                            <span class="value" id="detailInternational">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">货损费</span>
+                            <span class="value" id="detailDamage">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">商品成本合计</span>
+                            <span class="value" id="detailCostTotal">¥0.00</span>
+                        </div>
+                    </div>
+
+                    <button class="detail-toggle" onclick="toggleDetail('basicDetail')">
+                        <span>📐 基础参数</span>
+                        <span>▼</span>
+                    </button>
+                    <div class="detail-content" id="basicDetail">
+                        <div class="detail-row">
+                            <span class="label">贴纸面积</span>
+                            <span class="value" id="detailArea">0.00 ㎡</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">计费重量</span>
+                            <span class="value" id="detailWeight">0.000 kg</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">人民币成交价</span>
+                            <span class="value" id="detailCnPrice">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">扣佣后回款</span>
+                            <span class="value" id="detailAfterCommission">¥0.00</span>
+                        </div>
+                        <div class="detail-row">
+                            <span class="label">成本利润率</span>
+                            <span class="value" id="detailCostMargin">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const DEFAULT_MATERIALS = [
+            { id: 'm1', name: '室内写真', costPerSqm: 5, weightPerSqm: 180, weightUnit: 'g' },
+            { id: 'm2', name: '室外写真', costPerSqm: 7, weightPerSqm: 150, weightUnit: 'g' },
+            { id: 'm3', name: '白胶写真', costPerSqm: 7.5, weightPerSqm: 200, weightUnit: 'g' },
+            { id: 'm4', name: '单透', costPerSqm: 12, weightPerSqm: 220, weightUnit: 'g' }
+        ];
+
+        const DEFAULT_CARRIERS = [
+            {
+                id: 'c1',
+                name: 'GUOO',
+                channels: [
+                    { id: 'ch1', name: '陆运', pricePerKg: 28.1, registrationFee: 3.37 },
+                    { id: 'ch2', name: '陆空结合', pricePerKg: 39.3, registrationFee: 3.37 }
+                ]
+            }
+        ];
+
+        const DEFAULT_SETTINGS = {
+            commissionRate: 12,
+            acquiringRate: 2,
+            withdrawalRate: 2,
+            adRate: 0,
+            orderFee: 1.3,
+            returnRate: 3,
+            packageWeight: 20,
+            packageWeightUnit: 'g',
+            packageCost: 0.3,
+            domesticFreight: 0,
+            labelFee: 0,
+            damageRate: 7,
+            priceUnit: 'rub',
+            exchangeRate: 13.5
+        };
+
+        let materials = [];
+        let carriers = [];
+        let settings = {};
+
+        let isProductionCostModified = false;
+        let isChargeWeightModified = false;
+
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('/OZ/service-worker.js', { scope: '/OZ/' })
+                        .then((registration) => {
+                            console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                        })
+                        .catch((err) => {
+                            console.log('ServiceWorker registration failed: ', err);
+                        });
+                });
+            }
+        }
+
+        function init() {
+            loadFromStorage();
+            renderMaterials();
+            renderCarriers();
+            renderSettings();
+            renderMaterialSelect();
+            renderCarrierSelect();
+            setupEventListeners();
+            calculate();
+            registerServiceWorker();
+        }
+
+        function loadFromStorage() {
+            const savedMaterials = localStorage.getItem('ozon_materials');
+            const savedCarriers = localStorage.getItem('ozon_carriers');
+            const savedSettings = localStorage.getItem('ozon_settings');
+            const savedInputs = localStorage.getItem('ozon_inputs');
+
+            materials = savedMaterials ? JSON.parse(savedMaterials) : [...DEFAULT_MATERIALS];
+            carriers = savedCarriers ? JSON.parse(savedCarriers) : JSON.parse(JSON.stringify(DEFAULT_CARRIERS));
+            settings = savedSettings ? JSON.parse(savedSettings) : { ...DEFAULT_SETTINGS };
+
+            if (savedInputs) {
+                const inputs = JSON.parse(savedInputs);
+                document.getElementById('length').value = inputs.length || '';
+                document.getElementById('width').value = inputs.width || '';
+                document.getElementById('materialSelect').value = inputs.materialId || '';
+                document.getElementById('productionCost').value = inputs.productionCost || '';
+                document.getElementById('chargeWeight').value = inputs.chargeWeight || '';
+                document.getElementById('carrierSelect').value = inputs.carrierId || '';
+                document.getElementById('channelSelect').value = inputs.channelId || '';
+                document.getElementById('price').value = inputs.price || '';
+                isProductionCostModified = inputs.isProductionCostModified || false;
+                isChargeWeightModified = inputs.isChargeWeightModified || false;
+            }
+        }
+
+        function saveToStorage() {
+            localStorage.setItem('ozon_materials', JSON.stringify(materials));
+            localStorage.setItem('ozon_carriers', JSON.stringify(carriers));
+            localStorage.setItem('ozon_settings', JSON.stringify(settings));
+
+            const inputs = {
+                length: document.getElementById('length').value,
+                width: document.getElementById('width').value,
+                materialId: document.getElementById('materialSelect').value,
+                productionCost: document.getElementById('productionCost').value,
+                chargeWeight: document.getElementById('chargeWeight').value,
+                carrierId: document.getElementById('carrierSelect').value,
+                channelId: document.getElementById('channelSelect').value,
+                price: document.getElementById('price').value,
+                isProductionCostModified,
+                isChargeWeightModified
+            };
+            localStorage.setItem('ozon_inputs', JSON.stringify(inputs));
+        }
+
+        function renderSettings() {
+            document.getElementById('commissionRate').value = settings.commissionRate;
+            document.getElementById('acquiringRate').value = settings.acquiringRate;
+            document.getElementById('withdrawalRate').value = settings.withdrawalRate;
+            document.getElementById('adRate').value = settings.adRate;
+            document.getElementById('orderFee').value = settings.orderFee;
+            document.getElementById('returnRate').value = settings.returnRate;
+            document.getElementById('packageWeight').value = settings.packageWeight;
+            document.getElementById('packageWeightUnit').value = settings.packageWeightUnit;
+            document.getElementById('packageCost').value = settings.packageCost;
+            document.getElementById('domesticFreight').value = settings.domesticFreight;
+            document.getElementById('labelFee').value = settings.labelFee;
+            document.getElementById('damageRate').value = settings.damageRate;
+            document.getElementById('priceUnit').value = settings.priceUnit;
+            document.getElementById('exchangeRate').value = settings.exchangeRate;
+            updatePriceUnitDisplay();
+        }
+
+        function renderMaterials() {
+            const tbody = document.getElementById('materialTable').querySelector('tbody');
+            tbody.innerHTML = '';
+
+            materials.forEach(m => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${m.name}</td>
+                    <td>${m.costPerSqm}</td>
+                    <td>${m.weightPerSqm}</td>
+                    <td>${m.weightUnit}</td>
+                    <td>
+                        <button class="btn btn-primary btn-sm" onclick="editMaterial('${m.id}')">编辑</button>
+                        <button class="btn btn-danger btn-sm" onclick="deleteMaterial('${m.id}')">删除</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            if (materials.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = '<td colspan="5" class="empty-state">暂无材质，请新增</td>';
+                tbody.appendChild(row);
+            }
+        }
+
+        function renderCarriers() {
+            const container = document.getElementById('carrierList');
+            container.innerHTML = '';
+
+            carriers.forEach(c => {
+                const item = document.createElement('div');
+                item.className = 'carrier-item';
+                item.innerHTML = `
+                    <h4>${c.name} 
+                        <button class="btn btn-danger btn-sm" onclick="deleteCarrier('${c.id}')" style="float:right;">删除物流商</button>
+                    </h4>
+                    <button class="btn btn-success btn-sm" onclick="addChannel('${c.id}')">新增渠道</button>
+                    <div class="channel-list">
+                        ${c.channels.map(ch => `
+                            <div class="channel-item">
+                                <span>${ch.name} - ¥${ch.pricePerKg}/kg, 挂号费¥${ch.registrationFee}</span>
+                                <div>
+                                    <button class="btn btn-primary btn-sm" onclick="editChannel('${c.id}', '${ch.id}')">编辑</button>
+                                    <button class="btn btn-danger btn-sm" onclick="deleteChannel('${c.id}', '${ch.id}')">删除</button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            if (carriers.length === 0) {
+                container.innerHTML = '<div class="empty-state">暂无物流商，请新增</div>';
+            }
+        }
+
+        function renderMaterialSelect() {
+            const select = document.getElementById('materialSelect');
+            select.innerHTML = '<option value="">请选择材质</option>' +
+                materials.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+        }
+
+        function renderCarrierSelect() {
+            const carrierSelect = document.getElementById('carrierSelect');
+            carrierSelect.innerHTML = '<option value="">请选择物流商</option>' +
+                carriers.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+        }
+
+        function renderChannelSelect(carrierId) {
+            const channelSelect = document.getElementById('channelSelect');
+            channelSelect.innerHTML = '<option value="">请选择渠道</option>';
+
+            if (!carrierId) return;
+
+            const carrier = carriers.find(c => c.id === carrierId);
+            if (carrier) {
+                channelSelect.innerHTML += carrier.channels.map(ch => 
+                    `<option value="${ch.id}">${ch.name}</option>`
+                ).join('');
+            }
+        }
+
+        function addMaterial() {
+            const id = 'm' + Date.now();
+            materials.push({ id, name: '新材质', costPerSqm: 0, weightPerSqm: 0, weightUnit: 'g' });
+            renderMaterials();
+            renderMaterialSelect();
+            saveToStorage();
+            editMaterial(id);
+        }
+
+        function editMaterial(id) {
+            const material = materials.find(m => m.id === id);
+            if (!material) return;
+
+            const tbody = document.getElementById('materialTable').querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+            let editRow = null;
+
+            rows.forEach(row => {
+                if (row.innerHTML.includes(`editMaterial('${id}')`)) {
+                    editRow = row;
+                }
+            });
+
+            if (!editRow) return;
+
+            const originalHTML = editRow.innerHTML;
+            editRow.innerHTML = `
+                <td><input type="text" value="${material.name}" id="editName_${id}"></td>
+                <td><input type="number" value="${material.costPerSqm}" step="0.01" id="editCost_${id}"></td>
+                <td><input type="number" value="${material.weightPerSqm}" step="0.1" id="editWeight_${id}"></td>
+                <td>
+                    <select id="editUnit_${id}">
+                        <option value="g" ${material.weightUnit === 'g' ? 'selected' : ''}>g</option>
+                        <option value="kg" ${material.weightUnit === 'kg' ? 'selected' : ''}>kg</option>
+                    </select>
+                </td>
+                <td>
+                    <button class="btn btn-success btn-sm" onclick="saveMaterial('${id}')">保存</button>
+                    <button class="btn btn-danger btn-sm" onclick="cancelEditMaterial('${id}', '${encodeURIComponent(originalHTML)}')">取消</button>
+                </td>
+            `;
+        }
+
+        function saveMaterial(id) {
+            const material = materials.find(m => m.id === id);
+            if (!material) return;
+
+            material.name = document.getElementById(`editName_${id}`).value || '未命名';
+            material.costPerSqm = parseFloat(document.getElementById(`editCost_${id}`).value) || 0;
+            material.weightPerSqm = parseFloat(document.getElementById(`editWeight_${id}`).value) || 0;
+            material.weightUnit = document.getElementById(`editUnit_${id}`).value;
+
+            renderMaterials();
+            renderMaterialSelect();
+            saveToStorage();
+            calculate();
+        }
+
+        function cancelEditMaterial(id, originalHTML) {
+            const tbody = document.getElementById('materialTable').querySelector('tbody');
+            const rows = tbody.querySelectorAll('tr');
+            rows.forEach(row => {
+                if (row.innerHTML.includes(`saveMaterial('${id}')`)) {
+                    row.innerHTML = decodeURIComponent(originalHTML);
+                }
+            });
+        }
+
+        function deleteMaterial(id) {
+            if (confirm('确定删除该材质吗？')) {
+                materials = materials.filter(m => m.id !== id);
+                renderMaterials();
+                renderMaterialSelect();
+                saveToStorage();
+                calculate();
+            }
+        }
+
+        function addCarrier() {
+            const id = 'c' + Date.now();
+            carriers.push({ id, name: '新物流商', channels: [] });
+            renderCarriers();
+            renderCarrierSelect();
+            saveToStorage();
+        }
+
+        function deleteCarrier(id) {
+            if (confirm('确定删除该物流商及其所有渠道吗？')) {
+                carriers = carriers.filter(c => c.id !== id);
+                renderCarriers();
+                renderCarrierSelect();
+                renderChannelSelect('');
+                saveToStorage();
+                calculate();
+            }
+        }
+
+        function addChannel(carrierId) {
+            const carrier = carriers.find(c => c.id === carrierId);
+            if (!carrier) return;
+
+            const id = 'ch' + Date.now();
+            carrier.channels.push({ id, name: '新渠道', pricePerKg: 0, registrationFee: 0 });
+            renderCarriers();
+            renderChannelSelect(carrierId);
+            saveToStorage();
+            editChannel(carrierId, id);
+        }
+
+        function editChannel(carrierId, channelId) {
+            const carrier = carriers.find(c => c.id === carrierId);
+            const channel = carrier ? carrier.channels.find(ch => ch.id === channelId) : null;
+            if (!channel) return;
+
+            const container = document.getElementById('carrierList');
+            const carrierItem = container.querySelector(`div.carrier-item:has(h4)`);
+            
+            if (!carrierItem) return;
+
+            const channelList = carrierItem.querySelector('.channel-list');
+            const items = channelList.querySelectorAll('.channel-item');
+
+            items.forEach(item => {
+                if (item.innerHTML.includes(`editChannel('${carrierId}', '${channelId}')`)) {
+                    item.innerHTML = `
+                        <div style="width:100%">
+                            <input type="text" value="${channel.name}" id="chName_${channelId}" style="width:30%; margin-right:5px;">
+                            <input type="number" value="${channel.pricePerKg}" step="0.01" id="chPrice_${channelId}" placeholder="单价" style="width:25%; margin-right:5px;">
+                            <input type="number" value="${channel.registrationFee}" step="0.01" id="chFee_${channelId}" placeholder="挂号费" style="width:25%; margin-right:5px;">
+                        </div>
+                        <div>
+                            <button class="btn btn-success btn-sm" onclick="saveChannel('${carrierId}', '${channelId}')">保存</button>
+                            <button class="btn btn-danger btn-sm" onclick="cancelEditChannel('${carrierId}', '${channelId}')">取消</button>
+                        </div>
+                    `;
+                }
+            });
+        }
+
+        function saveChannel(carrierId, channelId) {
+            const carrier = carriers.find(c => c.id === carrierId);
+            const channel = carrier ? carrier.channels.find(ch => ch.id === channelId) : null;
+            if (!channel) return;
+
+            channel.name = document.getElementById(`chName_${channelId}`).value || '未命名';
+            channel.pricePerKg = parseFloat(document.getElementById(`chPrice_${channelId}`).value) || 0;
+            channel.registrationFee = parseFloat(document.getElementById(`chFee_${channelId}`).value) || 0;
+
+            renderCarriers();
+            renderChannelSelect(carrierId);
+            saveToStorage();
+            calculate();
+        }
+
+        function cancelEditChannel(carrierId, channelId) {
+            renderCarriers();
+            renderChannelSelect(carrierId);
+        }
+
+        function deleteChannel(carrierId, channelId) {
+            if (confirm('确定删除该渠道吗？')) {
+                const carrier = carriers.find(c => c.id === carrierId);
+                if (carrier) {
+                    carrier.channels = carrier.channels.filter(ch => ch.id !== channelId);
+                    renderCarriers();
+                    renderChannelSelect(carrierId);
+                    saveToStorage();
+                    calculate();
+                }
+            }
+        }
+
+        function updatePriceUnitDisplay() {
+            const unit = document.getElementById('priceUnit').value;
+            document.getElementById('priceUnitDisplay').textContent = unit === 'rub' ? '卢布' : '人民币';
+        }
+
+        function toggleDetail(id) {
+            const content = document.getElementById(id);
+            content.classList.toggle('active');
+        }
+
+        function setupEventListeners() {
+            document.getElementById('presetToggle').addEventListener('click', () => {
+                const section = document.getElementById('presetSection');
+                const arrow = document.getElementById('presetArrow');
+                section.classList.toggle('active');
+                arrow.textContent = section.classList.contains('active') ? '▲' : '▼';
+            });
+
+            document.getElementById('length').addEventListener('input', () => {
+                isProductionCostModified = false;
+                isChargeWeightModified = false;
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('width').addEventListener('input', () => {
+                isProductionCostModified = false;
+                isChargeWeightModified = false;
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('materialSelect').addEventListener('change', () => {
+                isProductionCostModified = false;
+                isChargeWeightModified = false;
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('packageWeight').addEventListener('input', () => {
+                isChargeWeightModified = false;
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('packageWeightUnit').addEventListener('change', () => {
+                isChargeWeightModified = false;
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('productionCost').addEventListener('input', () => {
+                isProductionCostModified = true;
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('chargeWeight').addEventListener('input', () => {
+                isChargeWeightModified = true;
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('carrierSelect').addEventListener('change', (e) => {
+                renderChannelSelect(e.target.value);
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('channelSelect').addEventListener('change', () => {
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('price').addEventListener('input', () => {
+                calculate();
+                saveToStorage();
+            });
+
+            document.getElementById('priceUnit').addEventListener('change', () => {
+                updatePriceUnitDisplay();
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('exchangeRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('commissionRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('acquiringRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('withdrawalRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('adRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('orderFee').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('returnRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('packageCost').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('domesticFreight').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('labelFee').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+
+            document.getElementById('damageRate').addEventListener('input', () => {
+                calculate();
+                saveSettings();
+            });
+        }
+
+        function saveSettings() {
+            settings.commissionRate = parseFloat(document.getElementById('commissionRate').value) || 0;
+            settings.acquiringRate = parseFloat(document.getElementById('acquiringRate').value) || 0;
+            settings.withdrawalRate = parseFloat(document.getElementById('withdrawalRate').value) || 0;
+            settings.adRate = parseFloat(document.getElementById('adRate').value) || 0;
+            settings.orderFee = parseFloat(document.getElementById('orderFee').value) || 0;
+            settings.returnRate = parseFloat(document.getElementById('returnRate').value) || 0;
+            settings.packageWeight = parseFloat(document.getElementById('packageWeight').value) || 0;
+            settings.packageWeightUnit = document.getElementById('packageWeightUnit').value;
+            settings.packageCost = parseFloat(document.getElementById('packageCost').value) || 0;
+            settings.domesticFreight = parseFloat(document.getElementById('domesticFreight').value) || 0;
+            settings.labelFee = parseFloat(document.getElementById('labelFee').value) || 0;
+            settings.damageRate = parseFloat(document.getElementById('damageRate').value) || 0;
+            settings.priceUnit = document.getElementById('priceUnit').value;
+            settings.exchangeRate = parseFloat(document.getElementById('exchangeRate').value) || 1;
+            saveToStorage();
+        }
+
+        function calculate() {
+            const length = parseFloat(document.getElementById('length').value) || 0;
+            const width = parseFloat(document.getElementById('width').value) || 0;
+            const materialId = document.getElementById('materialSelect').value;
+            const price = parseFloat(document.getElementById('price').value) || 0;
+            const carrierId = document.getElementById('carrierSelect').value;
+            const channelId = document.getElementById('channelSelect').value;
+
+            const material = materials.find(m => m.id === materialId);
+            const carrier = carriers.find(c => c.id === carrierId);
+            const channel = carrier ? carrier.channels.find(ch => ch.id === channelId) : null;
+
+            const area = (length * width) / 10000;
+
+            let autoProductionCost = 0;
+            let stickerNetWeight = 0;
+
+            if (material) {
+                autoProductionCost = area * material.costPerSqm;
+                const weightPerSqm = parseFloat(material.weightPerSqm) || 0;
+                stickerNetWeight = area * (material.weightUnit === 'g' ? weightPerSqm / 1000 : weightPerSqm);
+            }
+
+            const packageWeight = parseFloat(settings.packageWeight) || 0;
+            const packageWeightKg = settings.packageWeightUnit === 'g' ? packageWeight / 1000 : packageWeight;
+            const autoChargeWeight = stickerNetWeight + packageWeightKg;
+
+            if (!isProductionCostModified && material) {
+                document.getElementById('productionCost').value = autoProductionCost.toFixed(2);
+            }
+            if (!isChargeWeightModified) {
+                document.getElementById('chargeWeight').value = autoChargeWeight.toFixed(3);
+            }
+
+            const productionCostValue = parseFloat(document.getElementById('productionCost').value) || 0;
+            const chargeWeightValue = parseFloat(document.getElementById('chargeWeight').value) || 0;
+
+            const cnPrice = settings.priceUnit === 'rub' ? price / settings.exchangeRate : price;
+
+            const commission = cnPrice * (settings.commissionRate / 100);
+            const acquiring = cnPrice * (settings.acquiringRate / 100);
+            const withdrawal = cnPrice * (settings.withdrawalRate / 100);
+            const ad = cnPrice * (settings.adRate / 100);
+            const returnLoss = cnPrice * (settings.returnRate / 100);
+            const orderFee = settings.orderFee;
+            const platformTotal = commission + acquiring + withdrawal + ad + returnLoss + orderFee;
+
+            let internationalFreight = 0;
+            if (channel) {
+                internationalFreight = chargeWeightValue * channel.pricePerKg + channel.registrationFee;
+            }
+
+            const damageFee = productionCostValue * (settings.damageRate / 100);
+            const costTotal = productionCostValue + settings.packageCost + settings.domesticFreight + settings.labelFee + internationalFreight + damageFee;
+
+            const netProfit = cnPrice - platformTotal - costTotal;
+            const salesMargin = cnPrice > 0 ? (netProfit / cnPrice) * 100 : 0;
+            const costMargin = costTotal > 0 ? (netProfit / costTotal) * 100 : 0;
+            const afterCommission = cnPrice - commission;
+
+            document.getElementById('netProfit').textContent = `¥${netProfit.toFixed(2)}`;
+            document.getElementById('netProfit').className = `profit-value ${netProfit >= 0 ? 'positive' : 'negative'}`;
+            document.getElementById('salesMargin').textContent = `${salesMargin.toFixed(2)}%`;
+            document.getElementById('salesMargin').className = `margin-value ${salesMargin >= 0 ? 'positive' : 'negative'}`;
+
+            document.getElementById('detailCommission').textContent = `¥${commission.toFixed(2)}`;
+            document.getElementById('detailAcquiring').textContent = `¥${acquiring.toFixed(2)}`;
+            document.getElementById('detailWithdrawal').textContent = `¥${withdrawal.toFixed(2)}`;
+            document.getElementById('detailAd').textContent = `¥${ad.toFixed(2)}`;
+            document.getElementById('detailReturn').textContent = `¥${returnLoss.toFixed(2)}`;
+            document.getElementById('detailOrderFee').textContent = `¥${orderFee.toFixed(2)}`;
+            document.getElementById('detailPlatformTotal').textContent = `¥${platformTotal.toFixed(2)}`;
+
+            document.getElementById('detailProduction').textContent = `¥${productionCostValue.toFixed(2)}`;
+            document.getElementById('detailPackage').textContent = `¥${settings.packageCost.toFixed(2)}`;
+            document.getElementById('detailDomestic').textContent = `¥${settings.domesticFreight.toFixed(2)}`;
+            document.getElementById('detailLabel').textContent = `¥${settings.labelFee.toFixed(2)}`;
+            document.getElementById('detailInternational').textContent = `¥${internationalFreight.toFixed(2)}`;
+            document.getElementById('detailDamage').textContent = `¥${damageFee.toFixed(2)}`;
+            document.getElementById('detailCostTotal').textContent = `¥${costTotal.toFixed(2)}`;
+
+            document.getElementById('detailArea').textContent = `${area.toFixed(4)} ㎡`;
+            document.getElementById('detailWeight').textContent = `${chargeWeightValue.toFixed(3)} kg`;
+            document.getElementById('detailCnPrice').textContent = `¥${cnPrice.toFixed(2)}`;
+            document.getElementById('detailAfterCommission').textContent = `¥${afterCommission.toFixed(2)}`;
+            document.getElementById('detailCostMargin').textContent = `${costMargin.toFixed(2)}%`;
+        }
+
+        init();
+    </script>
+</body>
+</html>
